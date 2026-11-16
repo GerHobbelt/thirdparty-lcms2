@@ -2744,6 +2744,8 @@ cmsUInt8Number* PackLabDoubleFrom16(cmsContext ContextID, CMSREGISTER _cmsTRANSF
         cmsFloat64Number* Out = (cmsFloat64Number*) output;
         cmsLabEncoded2Float(ContextID, &Lab, wOut);
 
+        Stride /= PixelSize(info->OutputFormat);
+
         Out[0]        = Lab.L;
         Out[Stride]   = Lab.a;
         Out[Stride*2] = Lab.b;
@@ -3384,7 +3386,7 @@ cmsUInt8Number* UnrollHalfTo16(cmsContext ContextID, CMSREGISTER _cmsTRANSFORM* 
     cmsFloat32Number maximum = IsInkSpace(info->InputFormat) ? 655.35F : 65535.0F;
 
 
-    Stride /= PixelSize(info->OutputFormat);
+    Stride /= PixelSize(info->InputFormat);
 
     if (ExtraFirst)
         start = Extra;
