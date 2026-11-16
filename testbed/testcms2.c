@@ -8309,8 +8309,8 @@ int CheckPlanarHalf2int8(cmsContext ContextID)
     cmsUInt8Number outPlanar[3*4] = { 0 }, outChunky[3*4] = { 0 };
     int i, c, rc = 1;
 
-    if (!cmsChangeBuffersFormat(ContextID, planar, TYPE_RGB_HALF_FLT_PLANAR, TYPE_RGB_8_PLANAR) ||
-        !cmsChangeBuffersFormat(ContextID, chunky, TYPE_RGB_HALF_FLT, TYPE_RGB_8)) {
+    if (!cmsChangeBuffersFormat(planar, TYPE_RGB_HALF_FLT_PLANAR, TYPE_RGB_8_PLANAR) ||
+        !cmsChangeBuffersFormat(chunky, TYPE_RGB_HALF_FLT, TYPE_RGB_8)) {
 
         Fail("Cannot change buffers format to half float");
         rc = 0;
@@ -8366,8 +8366,8 @@ int CheckPlanarLabDoubleFrom16(cmsContext ContextID)
     cmsFloat64Number outPlanar[3*4] = { 0 }, outChunky[3*4] = { 0 };
     int i, c, rc = 1;
 
-    if (!cmsChangeBuffersFormat(ContextID, planar, TYPE_RGB_16_PLANAR, TYPE_Lab_DBL_PLANAR) ||
-        !cmsChangeBuffersFormat(ContextID, chunky, TYPE_RGB_16, TYPE_Lab_DBL)) {
+    if (!cmsChangeBuffersFormat(planar, TYPE_RGB_16_PLANAR, TYPE_Lab_DBL_PLANAR) ||
+        !cmsChangeBuffersFormat(chunky, TYPE_RGB_16, TYPE_Lab_DBL)) {
 
         Fail("Cannot change buffers format to Lab double");
         rc = 0;

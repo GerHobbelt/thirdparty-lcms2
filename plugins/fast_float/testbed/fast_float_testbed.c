@@ -117,7 +117,7 @@ cmsHPROFILE CreateCurves(cmsContext ContextID)
 
 // Check a 15 bit planar formatter touches only its own components, with the plane stride in bytes
 static
-void CheckSingleFormatter15Planar(cmsUInt32Number Type, const char* Text)
+void CheckSingleFormatter15Planar(cmsContext ContextID, cmsUInt32Number Type, const char* Text)
 {
        cmsUInt16Number Values[cmsMAXCHANNELS];
        cmsUInt16Number BufferWords[512], CopyWords[512];
@@ -131,8 +131,8 @@ void CheckSingleFormatter15Planar(cmsUInt32Number Type, const char* Text)
        cmsFormatter f, b;
        _xform_head infoIn, infoOut;
 
-       f = Formatter_15Bit_Factory(Type, cmsFormatterInput, CMS_PACK_FLAGS_16BITS);
-       b = Formatter_15Bit_Factory(Type, cmsFormatterOutput, CMS_PACK_FLAGS_16BITS);
+       f = Formatter_15Bit_Factory(ContextID, Type, cmsFormatterInput, CMS_PACK_FLAGS_16BITS);
+       b = Formatter_15Bit_Factory(ContextID, Type, cmsFormatterOutput, CMS_PACK_FLAGS_16BITS);
 
        if (f.Fmt16 == NULL || b.Fmt16 == NULL) {
 
@@ -156,7 +156,7 @@ void CheckSingleFormatter15Planar(cmsUInt32Number Type, const char* Text)
        }
 
        memset(Buffer, 0xEE, sizeof(BufferWords));
-       ptr = b.Fmt16((struct _cmstransform_struct*) &infoOut, Values, Buffer, PlaneStride);
+       ptr = b.Fmt16(ContextID, (struct _cmstransform_struct*) &infoOut, Values, Buffer, PlaneStride);
 
        if (ptr != Buffer + sizeof(cmsUInt16Number)) {
 
@@ -178,7 +178,7 @@ void CheckSingleFormatter15Planar(cmsUInt32Number Type, const char* Text)
        }
 
        memset(Values, 0, sizeof(Values));
-       ptr = f.Fmt16((struct _cmstransform_struct*) &infoIn, Values, Copy, PlaneStride);
+       ptr = f.Fmt16(ContextID, (struct _cmstransform_struct*) &infoIn, Values, Copy, PlaneStride);
 
        if (ptr != Copy + sizeof(cmsUInt16Number)) {
 
@@ -1331,8 +1331,8 @@ void CheckAlphaDetect(cmsContext ContextID)
 static
 void CheckGrayFloatPlanarStride(cmsContext ContextID)
 {
-    cmsToneCurve* gamma18 = cmsBuildGamma(ContextID, 0, 1.8);
-    cmsToneCurve* gamma22 = cmsBuildGamma(ContextID, 0, 2.2);
+    cmsToneCurve* gamma18 = cmsBuildGamma(ContextID, 1.8);
+    cmsToneCurve* gamma22 = cmsBuildGamma(ContextID, 2.2);
     cmsHPROFILE hIn = cmsCreateGrayProfile(ContextID, NULL, gamma18);
     cmsHPROFILE hOut = cmsCreateGrayProfile(ContextID, NULL, gamma22);
     cmsHTRANSFORM xform;
@@ -1343,8 +1343,8 @@ void CheckGrayFloatPlanarStride(cmsContext ContextID)
     cmsFreeToneCurve(ContextID, gamma22);
 
     xform = cmsCreateTransform(ContextID, hIn, TYPE_GRAYA_FLT_PLANAR, hOut, TYPE_GRAYA_FLT_PLANAR, INTENT_PERCEPTUAL, cmsFLAGS_COPY_ALPHA);
-    cmsCloseProfile(hIn);
-    cmsCloseProfile(hOut);
+    cmsCloseProfile(ContextID, hIn);
+    cmsCloseProfile(ContextID, hOut);
 
     for (i = 0; i < 32; i++) {
         In[i] = (cmsFloat32Number) i / 32.0f;
