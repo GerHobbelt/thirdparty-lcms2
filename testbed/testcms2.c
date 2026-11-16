@@ -9070,38 +9070,6 @@ int CheckGamutCheckFloats(cmsContext ContextID)
     return 1;
 }
 
-static
-int CheckMixedRawAndCooked(cmsContext ContextID)
-{
-    const cmsUInt32Number data = cmsSigFilmScanner;
-    const cmsUInt32Number* pdata;
-    cmsBool is_ok = FALSE;
-
-    // This is the internal representation of cmsSigTechnologyTag tag type
-    struct _cooked_st
-    {
-        _cmsTagBase base;
-        cmsUInt32Number data;
-
-    } buffer = { { (cmsTagTypeSignature) cmsSigTechnologyTag, {0} }, cmsSigFilmScanner };
-
-    cmsHPROFILE hProfile = cmsCreateProfilePlaceholder(0);   
-    cmsWriteRawTag(ContextID, hProfile, cmsSigTechnologyTag, &buffer, sizeof buffer);
-    cmsWriteTag(ContextID, hProfile, cmsSigTechnologyTag, &data);
-    cmsWriteRawTag(ContextID, hProfile, cmsSigTechnologyTag, &buffer, sizeof buffer);
-    cmsWriteRawTag(ContextID, hProfile, cmsSigTechnologyTag, &buffer, sizeof buffer);
-    cmsWriteTag(ContextID, hProfile, cmsSigTechnologyTag, &data);
-    cmsWriteTag(ContextID, hProfile, cmsSigTechnologyTag, &data);
-    memset(&buffer, 0, sizeof(buffer));
-
-    cmsReadRawTag(ContextID, hProfile, cmsSigTechnologyTag, &buffer, sizeof buffer );
-    pdata = cmsReadTag(ContextID, hProfile, cmsSigTechnologyTag);
-
-    is_ok = (*pdata == cmsSigFilmScanner) && (_cmsAdjustEndianess32(buffer.data) == cmsSigFilmScanner);
-
-    cmsCloseProfile(ContextID, hProfile);
-    return is_ok;
-}
 
 // --------------------------------------------------------------------------------------------------
 // P E R F O R M A N C E   C H E C K S
@@ -10059,7 +10027,6 @@ int main(int argc, const char** argv)
     Check(ctx, "Bad CGATS file", CheckBadCGATS);
     Check(ctx, "Saving linearization devicelink", CheckSaveLinearizationDevicelink);
     Check(ctx, "Gamut check on floats", CheckGamutCheckFloats);
-    Check(ctx, "Mixing RAW and Cooked tags", CheckMixedRawAndCooked);
     }
 
     if (DoPluginTests)

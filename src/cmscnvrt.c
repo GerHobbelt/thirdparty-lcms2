@@ -1088,6 +1088,7 @@ cmsPipeline* BlackPreservingKPlaneIntents(cmsContext     ContextID,
     // Insert possible devicelinks at the end
     for (i = lastProfilePos + 1; i < nProfiles; i++)
     {        
+        int rc;
         cmsPipeline* devlink = _cmsReadDevicelinkLUT(ContextID, hProfiles[i], ICCIntents[i]);
         if (devlink == NULL) {
             cmsPipelineFree(ContextID, Result);
@@ -1095,9 +1096,13 @@ cmsPipeline* BlackPreservingKPlaneIntents(cmsContext     ContextID,
             goto Cleanup;
         }
 
-        if (!cmsPipelineCat(ContextID, Result, devlink)) {
+        rc = cmsPipelineCat(ContextID, Result, devlink);
+        cmsPipelineFree(ContextID, devlink);
+
+        if (!rc) {
             cmsPipelineFree(ContextID, Result);
-            Result = NULL;            
+            Result = NULL;
+            goto Cleanup;
         }
     }
 
