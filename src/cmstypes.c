@@ -4860,6 +4860,7 @@ void *Type_MPE_Read(cmsContext ContextID, struct _cms_typehandler_struct* self, 
     if (NewLUT == NULL) return NULL;
 
     if (!_cmsReadUInt32Number(ContextID, io, &ElementCount)) goto Error;
+    if (ElementCount > 50) goto Error;
     if (!ReadPositionTable(ContextID, self, io, ElementCount, BaseOffset, NewLUT, ReadMPEElem)) goto Error;
 
     // Check channel count
